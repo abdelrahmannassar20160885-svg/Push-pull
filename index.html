@@ -77,6 +77,11 @@ nav button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
 .finish{width:100%;background:var(--red);color:#fff;font-weight:700;font-size:18px;border-radius:12px;margin-top:6px;min-height:52px}
 .ghost{border:1.5px solid var(--line);border-radius:10px;padding:0 14px;font-weight:600;font-size:14px;background:var(--card)}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}
+.short{border:1.5px solid var(--line);border-radius:999px;padding:0 16px;font-weight:700;font-size:15px;background:var(--card)}
+.short[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.ss{border-left:4px solid var(--red);padding-left:10px;margin:18px 0}
+.ssh{font-size:14px;color:var(--mute)}.ssh b{color:var(--red);font-size:15px;margin-right:6px}
+.ss .card{margin:8px 0}
 </style>
 <main class="wrap">
 <section id="v-today" class="view" aria-label="Workout"></section>
@@ -181,6 +186,16 @@ const D={},NAME={},ORDER=["pushA","pullA","pushB","pullB"];
 for(const k in RAW){const [n,f,ex]=RAW[k];D[k]={n,f,ex:ex.map(([id,nm,s,lo,hi,rest,cue,alt])=>(NAME[id]=nm,{id,nm,s,lo,hi,rest,cue,alt}))}}
 const find=id=>{for(const k of ORDER)for(const e of D[k].ex)if(e.id===id)return e};
 const mins=k=>Math.round(8+D[k].ex.reduce((a,e)=>a+e.s*(e.rest+45)/60+2,0));
+const SS={pushA:[["pend"],["bench","legext"],["incdb","calf"],["shpress"],["latr","pushd"]],
+pullA:[["rdl"],["latpw","lcurl"],["tbar","calf"],["srow"],["rdelt","ezcurl"]],
+pushB:[["vsq"],["incbb","lpress"],["pecfly","knee"],["dbsh"],["clat","ohext"]],
+pullB:[["hipt"],["latpn","lcurl"],["crow","crunch"],["bext","face"],["pcurl"]]};
+const exOf=(k,id)=>D[k].ex.find(e=>e.id===id);
+const blkMins=(k,b)=>{const [a,c]=b.map(id=>exOf(k,id));if(!c)return a.s*(a.rest+45)/60+2;const n=Math.min(a.s,c.s),L=a.s>c.s?a:c;return (n*(110+Math.max(a.rest,c.rest))+Math.abs(a.s-c.s)*(45+L.rest))/60+3};
+const minsShort=k=>Math.round(8+SS[k].reduce((t,b)=>t+blkMins(k,b),0));
+let SHORT={};try{SHORT=JSON.parse(localStorage.getItem("pp-short")||"{}")||{}}catch(e){}
+const isShort=k=>!!SHORT[k];
+const saveShort=()=>{try{localStorage.setItem("pp-short",JSON.stringify(SHORT))}catch(e){}};
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 const num=v=>{const x=parseFloat(String(v??"").replace(",","."));return isFinite(x)?x:null};
 const pad=n=>String(n).padStart(2,"0");
@@ -206,10 +221,12 @@ function rToday(){
  const day=sel||(hasData(cur)&&D[cur.day]?cur.day:nx);sel=day;
  const d=D[day],other=hasData(cur)&&cur.day!==day,edit=!other;
  let h=`<div class="chips" role="group" aria-label="Session">${ORDER.map(k=>`<button class="chip" data-day="${k}" aria-pressed="${k===day}">${D[k].n}${k===nx?'<span class="nx">next</span>':""}</button>`).join("")}</div>`;
- h+=`<div class="sess"><h2>${d.n}</h2><span class="mute">${d.f} · about ${mins(day)} min</span></div>`;
+ const sh=isShort(day),save=mins(day)-minsShort(day);
+ h+=`<div class="sess"><h2>${d.n}</h2><span class="mute">${d.f} · about ${sh?minsShort(day):mins(day)} min</span></div>`;
+ h+=`<div class="tools"><button class="short" data-act="short" aria-pressed="${sh}">Short on time</button><span class="mute" style="font-size:14px">${sh?`On: exercises paired into supersets, saves about ${save} min`:`Pairs exercises into supersets to save about ${save} min`}</span></div>`;
  if(other)h+=`<div class="card banner"><b>${D[cur.day].n} is still in progress.</b><p class="mute" style="margin:4px 0 10px">Finish or discard it before logging ${d.n}. This session is shown as a preview.</p><div class="tools"><button class="ghost" data-act="resume">Back to ${D[cur.day].n}</button><button class="ghost" data-act="discard">Discard it</button></div></div>`;
  else h+=`<div class="card warm"><b>Warm-up · 5–8 min</b><ol><li>Easy treadmill or stair climber.</li><li>2–3 lighter ramp-up sets on the first exercise (about 50% × 10, then 75% × 5). Don't log these.</li></ol></div>`;
- d.ex.forEach((e,i)=>{
+ const card=(e,lab,restTxt)=>{
   const arr=(edit&&cur&&cur.day===day&&cur.sets&&cur.sets[e.id])||[];
   const last=lastSets(e.id);
   const up=last&&last.length>=e.s&&last.slice(0,e.s).every(x=>x.r>=e.hi);
@@ -221,7 +238,14 @@ function rToday(){
    const pr=last&&last[j]?last[j].r:e.lo+"–"+e.hi;
    rows+=`<div class="set${x.d?" done":""}" data-e="${e.id}" data-j="${j}"><span class="n">${j+1}</span><label><input inputmode="decimal" data-f="w" value="${esc(x.w)}" placeholder="${esc(pw)}" aria-label="${esc(e.nm)} set ${j+1} weight in kg"><span>kg</span></label><label><input inputmode="numeric" data-f="r" value="${esc(x.r)}" placeholder="${esc(pr)}" aria-label="${esc(e.nm)} set ${j+1} reps"><span>reps</span></label><button class="tick" data-act="tick" aria-pressed="${!!x.d}" aria-label="Set ${j+1} done">✓</button></div>`;
   }
-  h+=`<article class="card ex"><h3>${i+1}. ${esc(e.nm)}</h3><div class="meta"><b>${e.s} × ${e.lo}–${e.hi} reps</b><span>Rest ${fmt(e.rest)}</span>${last?`<span>Last: ${last.map(x=>esc(x.w)+"×"+esc(x.r)).join(", ")}</span>`:""}</div>${up&&edit?`<span class="up">Top of the range last time: add weight</span>`:""}<p class="cue">${esc(e.cue)}${e.alt?` <span class="mute">Busy? ${esc(e.alt)}.</span>`:""}</p>${V[e.id]?`<button class="how" data-act="vid" data-e="${e.id}">▶ Watch how it's done</button>`:""}${rows}${edit?`<button class="addset" data-act="add" data-e="${e.id}">+ Add set</button>`:""}</article>`;
+  return `<article class="card ex"><h3>${lab} ${esc(e.nm)}</h3><div class="meta"><b>${e.s} × ${e.lo}–${e.hi} reps</b><span>${restTxt}</span>${last?`<span>Last: ${last.map(x=>esc(x.w)+"×"+esc(x.r)).join(", ")}</span>`:""}</div>${up&&edit?`<span class="up">Top of the range last time: add weight</span>`:""}<p class="cue">${esc(e.cue)}${e.alt?` <span class="mute">Busy? ${esc(e.alt)}.</span>`:""}</p>${V[e.id]?`<button class="how" data-act="vid" data-e="${e.id}">▶ Watch how it's done</button>`:""}${rows}${edit?`<button class="addset" data-act="add" data-e="${e.id}">+ Add set</button>`:""}</article>`;
+ };
+ if(!sh)d.ex.forEach((e,i)=>{h+=card(e,(i+1)+".","Rest "+fmt(e.rest))});
+ else SS[day].forEach((b,bi)=>{
+  const xs=b.map(id=>exOf(day,id));
+  if(xs.length===1){h+=card(xs[0],(bi+1)+".","Rest "+fmt(xs[0].rest));return}
+  const mx=Math.max(xs[0].rest,xs[1].rest);
+  h+=`<section class="ss" aria-label="Superset ${bi+1}"><div class="ssh"><b>Superset ${bi+1}</b>One set of ${bi+1}A, straight into ${bi+1}B, then rest ${fmt(mx)}. Repeat.</div>${card(xs[0],(bi+1)+"A.","Then straight to "+(bi+1)+"B")}${card(xs[1],(bi+1)+"B.","Then rest "+fmt(mx))}</section>`;
  });
  if(edit)h+=`<button class="finish" data-act="finish">Finish and save workout</button><p id="msg" class="mute" role="status" style="text-align:center;margin:8px 0"></p>${hasData(cur)?`<button class="addset" style="width:100%" data-act="discard">Discard this workout</button>`:""}`;
  $("#v-today").innerHTML=h;
@@ -229,6 +253,19 @@ function rToday(){
 const ensure=day=>{if(!cur||cur.day!==day)cur={day,start:Date.now(),sets:{}};if(!cur.sets)cur.sets={};return cur};
 const cell=(id,j)=>{const a=cur.sets[id]||(cur.sets[id]=[]);while(a.length<=j)a.push({w:"",r:"",d:false});return a[j]};
 function nextLabel(id){const ex=D[sel].ex,i=ex.findIndex(e=>e.id===id),e=ex[i],dn=(cur.sets[id]||[]).filter(x=>x.d).length;return dn<e.s?`${e.nm}, set ${dn+1}`:ex[i+1]?ex[i+1].nm:"finish and save"}
+function restAfter(id){
+ const e=find(id),dn=k=>((cur.sets[k]||[]).filter(x=>x&&x.d)).length;
+ if(!isShort(sel))return [e.rest,nextLabel(id)];
+ const bl=SS[sel],bi=bl.findIndex(b=>b.includes(id)),b=bl[bi];
+ if(!b)return [e.rest,nextLabel(id)];
+ const after=()=>{const nb=bl[bi+1];return nb?nb.map(k=>find(k).nm).join(" + "):"finish and save"};
+ if(b.length===1)return [e.rest,dn(id)<e.s?`${e.nm}, set ${dn(id)+1}`:after()];
+ const [a,c]=b.map(find),da=dn(a.id),dc=dn(c.id),mx=Math.max(a.rest,c.rest);
+ if(id===a.id&&dc<c.s&&dc<da)return [15,`${c.nm}, set ${dc+1} (no rest)`];
+ if(da<a.s)return [id===a.id?a.rest:mx,`${a.nm}, set ${da+1}`];
+ if(dc<c.s)return [id===c.id?c.rest:15,`${c.nm}, set ${dc+1}`];
+ return [mx,after()];
+}
 let dT=null;
 function saveDraft(){clearTimeout(dT);dT=setTimeout(saveLocal,300)}
 window.addEventListener("pagehide",saveLocal);
@@ -243,7 +280,8 @@ $("#v-today").addEventListener("click",ev=>{
  const b=ev.target.closest("button");if(!b)return;
  if(b.dataset.day){sel=b.dataset.day;rToday();return}
  const a=b.dataset.act;
- if(a==="resume"){sel=cur.day;rToday()}
+ if(a==="short"){SHORT[sel]=!SHORT[sel];saveShort();rToday()}
+ else if(a==="resume"){sel=cur.day;rToday()}
  else if(a==="discard"){
   if(delArm!=="draft"){delArm="draft";b.textContent="Tap again to discard";setTimeout(()=>{if(delArm==="draft")delArm=null},3000);return}
   delArm=null;cur=null;lastEdit=Date.now();stopTimer();saveDraft();rToday();
@@ -256,7 +294,7 @@ $("#v-today").addEventListener("click",ev=>{
    const rr=ri.value||ri.placeholder;
    if(/–/.test(rr)||!(parseInt(rr,10)>0)){ri.focus();return}
    c.w=String(num(wi.value||wi.placeholder)??0);c.r=String(parseInt(rr,10));c.d=true;
-   audio();wake();startTimer(find(id).rest,nextLabel(id));
+   audio();wake();const rt=restAfter(id);startTimer(rt[0],rt[1]);
   }else c.d=false;
   lastEdit=Date.now();saveDraft();rToday();
  }
@@ -266,7 +304,7 @@ function finish(){
  const m=$("#msg"),ex={};let n=0;
  if(cur&&cur.day===sel&&cur.sets)for(const id in cur.sets){const a=cur.sets[id].filter(x=>x&&x.d).map(x=>({w:num(x.w)??0,r:parseInt(x.r,10)||0}));if(a.length){ex[id]=a;n+=a.length}}
  if(!n){if(m)m.textContent="Tick at least one set first.";return}
- const w={id:"w-"+cur.start,day:cur.day,start:cur.start,end:Date.now(),ex};
+ const w={id:"w-"+cur.start,day:cur.day,start:cur.start,end:Date.now(),ex,short:isShort(cur.day)};
  W=[w,...W.filter(x=>x.id!==w.id)].sort((a,b)=>b.start-a.start);
  cur=null;sel=null;lastEdit=Date.now();
  saveLocal();stopTimer();try{wl&&wl.release()}catch(e){}
@@ -283,8 +321,9 @@ function rPlan(){
 <li><b>Progression:</b> stay inside the rep range. When every set reaches the top of the range with clean form, add the smallest jump next time: about 2.5 kg for upper body, 5 kg for legs, one pin on a stack. The app flags when you're due.</li>
 <li><b>Rest:</b> as listed per exercise, 2–3 min on big lifts and 60–90 s on isolation. The timer starts when you tick a set.</li>
 <li><b>Deload:</b> every 6–8 weeks, or if a lift stalls for two sessions in a row, do one week with half the sets.</li>
+<li><b>Short on time?</b> Tap the switch on the Workout tab. The app pairs exercises that use different muscles into supersets and runs the timer for you. Results stay about the same; it just feels harder. Keep the first big lift as straight sets.</li>
 <li><b>Machine taken?</b> Use the listed swap and log it under the same exercise.</li></ul></div>`;
- for(const k of ORDER){const d=D[k];h+=`<div class="card"><h3>${d.n}</h3><span class="mute" style="font-size:14px">${d.f} · ${d.ex.reduce((a,e)=>a+e.s,0)} working sets · ~${mins(k)} min</span><table><thead><tr><th>Exercise</th><th class="r">Sets × reps</th><th class="r">Rest</th></tr></thead><tbody>${d.ex.map(e=>`<tr><td>${esc(e.nm)}${V[e.id]?` <button class="pv" data-act="vid" data-e="${e.id}" aria-label="Watch ${esc(e.nm)} demo">▶</button>`:""}</td><td class="r">${e.s} × ${e.lo}–${e.hi}</td><td class="r">${fmt(e.rest)}</td></tr>`).join("")}</tbody></table></div>`}
+ for(const k of ORDER){const d=D[k];h+=`<div class="card"><h3>${d.n}</h3><span class="mute" style="font-size:14px">${d.f} · ${d.ex.reduce((a,e)=>a+e.s,0)} working sets · ~${mins(k)} min</span><table><thead><tr><th>Exercise</th><th class="r">Sets × reps</th><th class="r">Rest</th></tr></thead><tbody>${d.ex.map(e=>`<tr><td>${esc(e.nm)}${V[e.id]?` <button class="pv" data-act="vid" data-e="${e.id}" aria-label="Watch ${esc(e.nm)} demo">▶</button>`:""}</td><td class="r">${e.s} × ${e.lo}–${e.hi}</td><td class="r">${fmt(e.rest)}</td></tr>`).join("")}</tbody></table><p class="mute" style="font-size:14px;margin:8px 0 0"><b>Short on time, about ${minsShort(k)} min:</b> ${SS[k].filter(b=>b.length>1).map(b=>b.map(id=>esc(exOf(k,id).nm)).join(" + ")).join(" · ")}</p></div>`}
  $("#v-plan").innerHTML=h;
 }
 
@@ -296,7 +335,7 @@ function rHist(){
  if(!W.length){el.innerHTML=tools+`<div class="card empty"><h2>No workouts yet</h2><p class="mute">Finish your first session and it shows up here with your sets, volume and best sets. Moving phones? Restore a backup file above.</p></div>`;return}
  let h=tools+warn+`<h2>Sessions</h2>`;
  h+=W.map(w=>{const sets=Object.values(w.ex||{}).flat(),vol=sets.reduce((a,x)=>a+x.w*x.r,0),dur=Math.max(1,Math.round((w.end-w.start)/60000)),op=openH===w.id;
-  return `<article class="card${op?" open":""}"><button class="hrow" data-act="toggle" data-id="${esc(w.id)}" aria-expanded="${op}"><span><span class="ht">${esc((D[w.day]||{n:w.day}).n)}</span><span class="mute" style="font-size:14px">${esc(dateStr(w.start))} · ${sets.length} sets · ${Math.round(vol).toLocaleString()} kg moved · ${dur} min</span></span><span aria-hidden="true" style="font-size:24px">${op?"−":"+"}</span></button><div class="hd">${Object.keys(w.ex||{}).map(id=>`<p><b>${esc(NAME[id]||id)}</b> <span class="mute">${w.ex[id].map(x=>esc(x.w)+"×"+esc(x.r)).join(", ")}</span></p>`).join("")}<button class="addset" data-act="del" data-id="${esc(w.id)}">Delete this workout</button></div></article>`}).join("");
+  return `<article class="card${op?" open":""}"><button class="hrow" data-act="toggle" data-id="${esc(w.id)}" aria-expanded="${op}"><span><span class="ht">${esc((D[w.day]||{n:w.day}).n)}</span><span class="mute" style="font-size:14px">${esc(dateStr(w.start))} · ${sets.length} sets · ${Math.round(vol).toLocaleString()} kg moved · ${dur} min${w.short?" · short on time":""}</span></span><span aria-hidden="true" style="font-size:24px">${op?"−":"+"}</span></button><div class="hd">${Object.keys(w.ex||{}).map(id=>`<p><b>${esc(NAME[id]||id)}</b> <span class="mute">${w.ex[id].map(x=>esc(x.w)+"×"+esc(x.r)).join(", ")}</span></p>`).join("")}<button class="addset" data-act="del" data-id="${esc(w.id)}">Delete this workout</button></div></article>`}).join("");
  const best={};
  for(const w of W)for(const id in (w.ex||{}))for(const x of w.ex[id]){const e1=x.w*(1+x.r/30);if(!best[id]||e1>best[id].e1)best[id]={e1,w:x.w,r:x.r}}
  const ids=[...new Set(ORDER.flatMap(k=>D[k].ex.map(e=>e.id)))].filter(id=>best[id]&&best[id].w>0);
