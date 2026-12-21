@@ -1,5 +1,5 @@
 // Offline support: keeps the app and its fonts cached so it opens with no signal in the gym.
-const C = "pp-v4";
+const C = "pp-v7";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
@@ -14,5 +14,17 @@ self.addEventListener("fetch", e => {
       return res;
     }).catch(() => hit || (e.request.mode === "navigate" ? caches.match("index.html") : undefined));
     return hit || net;
+  }));
+});
+
+// Rest-timer notification: buttons and tap-to-open.
+self.addEventListener("notificationclick", e => {
+  const a = e.action;
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
+    const c = cs[0];
+    if (a === "add15" || a === "skip") { if (c) c.postMessage({ restAction: a }); return; }
+    if (c && "focus" in c) return c.focus();
+    return self.clients.openWindow("./");
   }));
 });
