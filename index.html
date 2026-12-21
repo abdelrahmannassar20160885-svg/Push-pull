@@ -310,12 +310,13 @@ $("#v-today").addEventListener("click",ev=>{
  if(a==="short"){SHORT[sel]=!SHORT[sel];saveShort();rToday()}
  else if(a==="fill"){ensure(sel);const id=b.dataset.e,e=exA(id),last=lastSets(id)||[];for(let j=0;j<Math.max(e.s,last.length)&&j<last.length;j++){const c=cell(id,j);if(!c.d&&!String(c.w).trim())c.w=String(last[j].w)}lastEdit=Date.now();saveDraft();rToday()}
  else if(a==="swap"){ensure(sel);cur.alt=cur.alt||{};const m=b.dataset.e,ni=+b.dataset.i;if(ni)cur.alt[m]=altId(m,ni-1);else delete cur.alt[m];lastEdit=Date.now();saveDraft();rToday()}
+ else if(a==="alerts"&&PN){PN.openNotify()}
  else if(a==="alerts"){
   if(canNotify()){OPT.alerts=false;saveOpt();clearNote();rToday();return}
   if(!notifOK()){$("#optmsg").textContent="This browser can't show notifications. Open the installed app instead.";return}
   Notification.requestPermission().then(p=>{OPT.alerts=p==="granted";saveOpt();rToday();if(p!=="granted")$("#optmsg").textContent="Notifications are blocked. Allow them for Push/Pull in your phone's Settings → Apps → Notifications, then tap again."});
  }
- else if(a==="screen"){OPT.screen=!OPT.screen;saveOpt();if(OPT.screen){if(hasData(cur))wake()}else{try{wl&&wl.release()}catch(e){}}rToday()}
+ else if(a==="screen"){OPT.screen=!OPT.screen;saveOpt();if(OPT.screen){if(hasData(cur))wake()}else{if(PN)PN.keepScreen(false);try{wl&&wl.release()}catch(e){}}rToday()}
  else if(a==="resume"){sel=cur.day;rToday()}
  else if(a==="discard"){
   if(delArm!=="draft"){delArm="draft";b.textContent="Tap again to discard";setTimeout(()=>{if(delArm==="draft")delArm=null},3000);return}
@@ -390,7 +391,7 @@ $("#v-hist").addEventListener("click",async ev=>{
  else if(a==="csv"){saveFile("push-pull-log-"+ymd(Date.now())+".csv",csv(),"text/csv");hmsg("Saved to Downloads")}
  else if(a==="backup"){saveFile("push-pull-backup-"+ymd(Date.now())+".json",JSON.stringify({app:"push-pull-log",v:1,saved:Date.now(),W},null,1),"application/json");try{localStorage.setItem(LB,Date.now())}catch(e){}setSync();rHist();hmsg("Backup saved to Downloads")}
 });
-function saveFile(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+function saveFile(name,text,type){if(PN){PN.saveFile(name,text,type);return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 const REV={};for(const id in NAME)REV[NAME[id]]=id;
 function fromCsv(t){
  const g={};
@@ -428,7 +429,8 @@ const T=$("#timer");let tEnd=0,tInt=null,tOut=null,nUpd=null,tLabel="",actx=null
 let OPT={alerts:false,screen:false};try{Object.assign(OPT,JSON.parse(localStorage.getItem("pp-opt")||"{}"))}catch(e){}
 const saveOpt=()=>{try{localStorage.setItem("pp-opt",JSON.stringify(OPT))}catch(e){}};
 const notifOK=()=>"Notification" in window&&"serviceWorker" in navigator;
-const canNotify=()=>OPT.alerts&&notifOK()&&Notification.permission==="granted";
+const PN=window.PPNative||null; // set only inside the Android app: rest timing is handed to the phone
+const canNotify=()=>PN?PN.canNotify():OPT.alerts&&notifOK()&&Notification.permission==="granted";
 function audio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}}
 function beep(){
  try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}
@@ -437,22 +439,29 @@ function beep(){
 const left=()=>Math.max(0,Math.ceil((tEnd-Date.now())/1000));
 const clock=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
 const running=()=>T.classList.contains("on")&&!T.classList.contains("end");
-async function notify(title,body,o){if(!canNotify())return;try{const r=await navigator.serviceWorker.ready;await r.showNotification(title,Object.assign({body,tag:"rest",icon:"icon-192.png",badge:"icon-192.png"},o))}catch(e){}}
+async function notify(title,body,o){if(PN||!canNotify())return;try{const r=await navigator.serviceWorker.ready;await r.showNotification(title,Object.assign({body,tag:"rest",icon:"icon-192.png",badge:"icon-192.png"},o))}catch(e){}}
 async function clearNote(){try{if(!notifOK())return;const r=await navigator.serviceWorker.ready;(await r.getNotifications({tag:"rest"})).forEach(n=>n.close())}catch(e){}}
 function restNote(){notify(`Rest: ${fmt(left())} left`,`Ends at ${clock(tEnd)} · Next: ${tLabel}`,{silent:true,renotify:false,requireInteraction:true,timestamp:tEnd,actions:[{action:"add15",title:"+15 s"},{action:"skip",title:"Skip rest"}]})}
 function finishRest(){
  clearInterval(tInt);tInt=null;clearTimeout(tOut);tOut=null;clearInterval(nUpd);nUpd=null;
- $("#tt").textContent="Go";T.classList.add("end");beep();
+ $("#tt").textContent="Go";T.classList.add("end");if(!PN||PN.shouldRing())beep();if(PN&&PN.isFront())PN.clear()
  if(document.hidden)notify("Rest is over. Go!",`Next: ${tLabel}`,{silent:false,renotify:true,requireInteraction:false,vibrate:[300,150,300,150,300],timestamp:Date.now()});
 }
 function tk(){const s=left();if(s>0){$("#tt").textContent=fmt(s);return}if(running())finishRest()}
 function arm(){clearTimeout(tOut);tOut=setTimeout(()=>{if(running()&&left()<=0)finishRest()},Math.max(0,tEnd-Date.now())+60)}
-function startTimer(sec,label){tEnd=Date.now()+sec*1000;tLabel=label;$("#tl").textContent="Next: "+label;T.classList.remove("end");T.classList.add("on");clearInterval(tInt);tInt=null;tk();if(!document.hidden)tInt=setInterval(tk,500);arm();if(document.hidden)bg()}
-function stopTimer(){clearInterval(tInt);tInt=null;clearTimeout(tOut);tOut=null;clearInterval(nUpd);nUpd=null;T.classList.remove("on","end");clearNote()}
-function addTime(ms){if(!running()){tEnd=Date.now()+ms;T.classList.remove("end");T.classList.add("on")}else tEnd+=ms;tk();arm();if(document.hidden)bg();else if(!tInt)tInt=setInterval(tk,500)}
+function startTimer(sec,label){tEnd=Date.now()+sec*1000;tLabel=label;$("#tl").textContent="Next: "+label;T.classList.remove("end");T.classList.add("on");clearInterval(tInt);tInt=null;tk();if(!document.hidden)tInt=setInterval(tk,500);arm();if(PN)PN.set(tEnd,label);if(document.hidden)bg()}
+function stopTimer(){clearInterval(tInt);tInt=null;clearTimeout(tOut);tOut=null;clearInterval(nUpd);nUpd=null;T.classList.remove("on","end");if(PN)PN.clear();clearNote()}
+function addTime(ms){if(!running()){tEnd=Date.now()+ms;T.classList.remove("end");T.classList.add("on")}else tEnd+=ms;tk();arm();if(PN)PN.set(tEnd,tLabel);if(document.hidden)bg();else if(!tInt)tInt=setInterval(tk,500)}
 function bg(){clearInterval(tInt);tInt=null;if(!running())return;restNote();clearInterval(nUpd);nUpd=setInterval(()=>{if(running()&&left()>0)restNote()},15000)}
 function fg(){clearInterval(nUpd);nUpd=null;if(!T.classList.contains("on"))return;clearNote();tk();if(running()&&!tInt)tInt=setInterval(tk,500)}
 document.addEventListener("visibilitychange",()=>{document.hidden?bg():fg()});
+// Android app: take over whatever happened to the rest while the app was away (+15 s, skipped, finished, or restarted).
+window.ppSync=()=>{if(!PN)return;const e=PN.end(),now=Date.now();
+ if(e>now){tEnd=e;tLabel=PN.label();$("#tl").textContent="Next: "+tLabel;T.classList.remove("end");T.classList.add("on");clearInterval(tInt);tInt=setInterval(tk,500);tk();arm()}
+ else if(running()){if(e)finishRest();else stopTimer()}
+ if(e&&e<=now&&PN.isFront())PN.clear()};
+window.ppPerm=()=>{if(view==="today")rToday()};
+if(PN)setTimeout(window.ppSync,0);
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",ev=>{const x=ev.data&&ev.data.restAction;if(x==="add15")addTime(15000);else if(x==="skip")stopTimer()});
 $("#t15").addEventListener("click",()=>addTime(15000));
 $("#tskip").addEventListener("click",stopTimer);
@@ -479,7 +488,7 @@ document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&!$("#vm").hidden)
 
 /* ---------- Phone app extras ---------- */
 let wl=null;
-async function wake(){try{if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}}catch(e){}}
+async function wake(){if(PN){PN.keepScreen(true);return}try{if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}}catch(e){}}
 let ip=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e;$("#inst").hidden=false});
 $("#inst").addEventListener("click",async()=>{if(!ip)return;ip.prompt();try{await ip.userChoice}catch(e){}ip=null;$("#inst").hidden=true});
