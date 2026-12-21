@@ -85,7 +85,7 @@ nav button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
 .lastbox{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin:0 0 8px;font-size:16px}.lastbox span{display:block;font-size:13px;color:var(--mute)}.lastbox b{font-variant-numeric:tabular-nums;white-space:pre-wrap}.lastbox.none{padding:6px 10px}
 .sethead{margin-top:2px}.sethead span{font-size:12px;color:var(--mute);text-align:center;font-weight:600}
 .fill{display:block;min-height:36px;margin-top:6px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;font-weight:700;font-size:14px;background:var(--card)}
-.exb{display:flex;flex-wrap:wrap;gap:0 18px}.swap{display:inline-flex;align-items:center;min-height:40px;font-weight:700;font-size:15px;padding:0;color:var(--ink)}
+.exb{display:flex;flex-wrap:wrap;gap:0 18px}.pick{display:flex;gap:4px;margin:8px 0 10px;padding:4px;background:var(--line);border-radius:10px}.pick button{flex:1 1 0;min-width:0;min-height:44px;padding:6px 8px;border-radius:7px;font-weight:700;font-size:14px;line-height:1.2;color:var(--ink);background:none}.pick button[aria-pressed=true]{background:var(--ink);color:var(--card)}
 .up.alt{background:var(--line);color:var(--ink)}
 .opts{margin:2px 0 4px}.opts .ghost[aria-pressed=true]{border-color:var(--ok);color:var(--ok)}
 </style>
@@ -254,7 +254,7 @@ function rToday(){
  if(edit){const al=canNotify();h+=`<div class="tools opts"><button class="ghost" data-act="alerts" aria-pressed="${al}">Rest alerts: ${al?"On":"Off"}</button><button class="ghost" data-act="screen" aria-pressed="${OPT.screen}">Keep screen on: ${OPT.screen?"On":"Off"}</button></div><p class="mute" id="optmsg" style="font-size:14px;margin:0 0 6px">${al?"When you switch apps, a notification shows your rest time and rings when it's over.":"Turn on rest alerts to get a notification and a sound when rest ends, even in another app."}</p>`}
  const card=(m,lab,restTxt)=>{
   const e=edit&&cur&&cur.day===day?exA(act(m.id)):m,isAlt=e.id!==m.id,opts=ALT[m.id]||[];
-  const nk=opts.length?(optIdx(m.id,e.id)+2)%(opts.length+1):0,nextNm=nk?opts[nk-1].nm:m.nm;
+  
   const arr=(edit&&cur&&cur.day===day&&cur.sets&&cur.sets[e.id])||[];
   const last=lastSets(e.id);
   const up=last&&last.length>=e.s&&last.slice(0,e.s).every(x=>x.r>=e.hi);
@@ -265,7 +265,7 @@ function rToday(){
    const pw="",pr=e.lo+"–"+e.hi;
    rows+=`<div class="set${x.d?" done":""}" data-e="${e.id}" data-j="${j}"><span class="n">${j+1}</span><label><input inputmode="decimal" data-f="w" value="${esc(x.w)}" placeholder="${esc(pw)}" aria-label="${esc(e.nm)} set ${j+1} weight in kg"><span>kg</span></label><label><input inputmode="numeric" data-f="r" value="${esc(x.r)}" placeholder="${esc(pr)}" aria-label="${esc(e.nm)} set ${j+1} reps"><span>reps</span></label><button class="tick" data-act="tick" aria-pressed="${!!x.d}" aria-label="Set ${j+1} done">✓</button></div>`;
   }
-  return `<article class="card ex"><h3>${lab} ${esc(e.nm)}</h3><div class="meta"><b>${e.s} × ${e.lo}–${e.hi} reps</b><span>${restTxt}</span></div>${last?`<div class="lastbox"><span>Last time · ${esc(dateStr(lastWhen(e.id)))}</span><b>${last.map(x=>esc(x.w)+" kg × "+esc(x.r)).join("  ·  ")}</b>${edit&&last.some(x=>x.w>0)?`<button class="fill" data-act="fill" data-e="${e.id}">Use last weights</button>`:""}</div>`:(edit?`<div class="lastbox none"><span>First time on this exercise. Pick a weight that leaves 2–3 reps in the tank.</span></div>`:"")}${up&&edit?`<span class="up">Top of the range last time: add weight</span>`:""}${isAlt?`<span class="up alt">Swapped in for ${esc(m.nm)}</span>`:""}<p class="cue">${esc(e.cue)}</p><div class="exb">${V[e.id]||V[e.vid]?`<button class="how" data-act="vid" data-e="${e.id}">▶ Watch how it's done</button>`:""}${edit&&opts.length?`<button class="swap" data-act="swap" data-e="${m.id}">⇄ ${isAlt&&!nk?"Back to":"Swap to"} ${esc(nextNm)}</button>`:""}</div>${rows}${edit?`<button class="addset" data-act="add" data-e="${e.id}">+ Add set</button>`:""}</article>`;
+  return `<article class="card ex"><h3>${lab} ${esc(e.nm)}</h3>${edit&&opts.length?`<div class="pick" role="group" aria-label="Choose the machine">${[m.nm].concat(opts.map(o=>o.nm)).map((n,i)=>{const on=i===optIdx(m.id,e.id)+1;return `<button data-act="swap" data-e="${m.id}" data-i="${i}" aria-pressed="${on}">${esc(n)}</button>`}).join("")}</div>`:""}<div class="meta"><b>${e.s} × ${e.lo}–${e.hi} reps</b><span>${restTxt}</span></div>${last?`<div class="lastbox"><span>Last time · ${esc(dateStr(lastWhen(e.id)))}</span><b>${last.map(x=>esc(x.w)+" kg × "+esc(x.r)).join("  ·  ")}</b>${edit&&last.some(x=>x.w>0)?`<button class="fill" data-act="fill" data-e="${e.id}">Use last weights</button>`:""}</div>`:(edit?`<div class="lastbox none"><span>First time on this exercise. Pick a weight that leaves 2–3 reps in the tank.</span></div>`:"")}${up&&edit?`<span class="up">Top of the range last time: add weight</span>`:""}${isAlt?`<span class="up alt">Swapped in for ${esc(m.nm)}</span>`:""}<p class="cue">${esc(e.cue)}</p><div class="exb">${V[e.id]||V[e.vid]?`<button class="how" data-act="vid" data-e="${e.id}">▶ Watch how it's done</button>`:""}</div>${rows}${edit?`<button class="addset" data-act="add" data-e="${e.id}">+ Add set</button>`:""}</article>`;
  };
  if(!sh)d.ex.forEach((e,i)=>{h+=card(e,(i+1)+".","Rest "+fmt(e.rest))});
  else SS[day].forEach((b,bi)=>{
@@ -309,7 +309,7 @@ $("#v-today").addEventListener("click",ev=>{
  const a=b.dataset.act;
  if(a==="short"){SHORT[sel]=!SHORT[sel];saveShort();rToday()}
  else if(a==="fill"){ensure(sel);const id=b.dataset.e,e=exA(id),last=lastSets(id)||[];for(let j=0;j<Math.max(e.s,last.length)&&j<last.length;j++){const c=cell(id,j);if(!c.d&&!String(c.w).trim())c.w=String(last[j].w)}lastEdit=Date.now();saveDraft();rToday()}
- else if(a==="swap"){ensure(sel);cur.alt=cur.alt||{};const m=b.dataset.e,n=(ALT[m]||[]).length,ci=cur.alt[m]?optIdx(m,cur.alt[m])+1:0,ni=(ci+1)%(n+1);if(ni)cur.alt[m]=altId(m,ni-1);else delete cur.alt[m];lastEdit=Date.now();saveDraft();rToday()}
+ else if(a==="swap"){ensure(sel);cur.alt=cur.alt||{};const m=b.dataset.e,ni=+b.dataset.i;if(ni)cur.alt[m]=altId(m,ni-1);else delete cur.alt[m];lastEdit=Date.now();saveDraft();rToday()}
  else if(a==="alerts"){
   if(canNotify()){OPT.alerts=false;saveOpt();clearNote();rToday();return}
   if(!notifOK()){$("#optmsg").textContent="This browser can't show notifications. Open the installed app instead.";return}
@@ -485,7 +485,9 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e;$("#in
 $("#inst").addEventListener("click",async()=>{if(!ip)return;ip.prompt();try{await ip.userChoice}catch(e){}ip=null;$("#inst").hidden=true});
 window.addEventListener("appinstalled",()=>{$("#inst").hidden=true});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let done=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||done||tInt)return;done=true;saveLocal();location.reload()});
+ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{})}
 render();setSync();
 }
 </script>
