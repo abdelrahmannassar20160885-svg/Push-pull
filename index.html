@@ -86,6 +86,7 @@ nav button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
 .sethead{margin-top:2px}.sethead span{font-size:12px;color:var(--mute);text-align:center;font-weight:600}
 .fill{display:block;min-height:36px;margin-top:6px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;font-weight:700;font-size:14px;background:var(--card)}
 .exb{display:flex;flex-wrap:wrap;gap:0 18px}.pick{display:flex;gap:4px;margin:8px 0 10px;padding:4px;background:var(--line);border-radius:10px}.pick button{flex:1 1 0;min-width:0;min-height:44px;padding:6px 8px;border-radius:7px;font-weight:700;font-size:14px;line-height:1.2;color:var(--ink);background:none}.pick button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.ex,.xpick{scroll-margin-top:64px}.addx{width:100%;min-height:52px;margin:6px 0 4px;border:2px dashed var(--mute);border-radius:12px;font-weight:700;font-size:16px}.xpick h4{margin:14px 0 2px;font-size:14px;color:var(--red)}.xo{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;min-height:54px;padding:7px 2px;border-bottom:1px solid var(--line)}.xo b,.xo span span{display:block}.xo span span{font-size:13px;color:var(--mute)}.xo i{font-style:normal;font-size:24px;font-weight:700;color:var(--red)}
 .up.alt{background:var(--line);color:var(--ink)}
 .opts{margin:2px 0 4px}.opts .ghost[aria-pressed=true]{border-color:var(--ok);color:var(--ok)}
 </style>
@@ -129,10 +130,11 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .vframe{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;margin:10px auto;width:100%}
 .vframe.tall{aspect-ratio:9/16;width:min(100%,calc(64vh*9/16))}
 .vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vframe.pic{aspect-ratio:auto;width:fit-content;max-width:100%;min-height:120px;background:var(--bg)}.vframe.pic img{display:block;max-width:100%;max-height:66vh}.vframe.pic p{color:var(--ink)}
 .vframe p{color:#fff;padding:20px;margin:0}
 .vfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 </style>
-<div id="vm" hidden role="dialog" aria-modal="true" aria-labelledby="vmt"><div class="vbox"><div class="vhead"><h3 id="vmt">Demo</h3><button id="vx" aria-label="Close video">✕</button></div><div class="vframe" id="vf"></div><div class="vfoot"><button class="ghost" id="valt">Try another video</button><span class="mute" id="vnote" style="font-size:14px"></span></div></div></div>
+<div id="vm" hidden role="dialog" aria-modal="true" aria-labelledby="vmt"><div class="vbox"><div class="vhead"><h3 id="vmt">Demo</h3><button id="vx" aria-label="Close">✕</button></div><div class="vframe" id="vf"></div><div class="vfoot"><button class="ghost" id="valt">Try another video</button><span class="mute" id="vnote" style="font-size:14px"></span></div></div></div>
 
 <style>
 #timer{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--ink);color:var(--bg);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;transform:translateY(110%);transition:transform .25s}
@@ -177,7 +179,7 @@ pushB:["Push B","Quads · upper chest · shoulders · triceps · abs",[
 ["dbsh","Seated dumbbell shoulder press",3,8,12,120,"Bench almost upright, lower to ear level.","Plate-loaded shoulder press"],
 ["clat","Cable lateral raise",3,12,20,60,"Cable behind you, one arm at a time.","Multi-flight lateral raise"],
 ["ohext","Overhead cable triceps extension",3,10,15,60,"Face away from the stack, full stretch behind the head.","EZ-bar skull crusher"],
-["knee","Hanging knee raise (captain's chair)",3,10,15,60,"Curl the pelvis up, no swinging. Leave kg empty for bodyweight.","Ab chair crunch"]]],
+["knee","Hanging knee raise (captain's chair)",3,10,15,60,"Curl the pelvis up, no swinging. Leave kg empty for bodyweight.","Ab Solo (ball sit-ups)"]]],
 pullB:["Pull B","Glutes · hamstrings · back · biceps · abs",[
 ["hipt","Hip thrust machine",3,8,12,150,"Chin tucked, ribs down, 1 s squeeze at the top.","Barbell hip thrust"],
 ["latpn","Lat pulldown, close neutral grip",3,8,12,120,"Pull to the upper chest, elbows tight.","Pull-ups"],
@@ -186,29 +188,40 @@ LCURL,
 ["bext","45° back extension",2,10,15,90,"Round slightly over the pad to hit the glutes; hold a plate once it gets easy.",""],
 ["face","Cable face pull",3,12,20,60,"Rope to the forehead, elbows high, pull apart.",""],
 ["pcurl","Preacher curl (camber curl machine)",3,10,15,60,"Full stretch at the bottom, no bouncing.","Preacher bench with EZ bar"],
-["crunch","Cable crunch",3,10,15,60,"Kneel, curl ribs toward hips; hips stay still.","Ab chair"]]]};
-const V={"pend":["cLMpfZX8bQ0","Nmq-8AK-GJQ"],"bench":["4Y2ZdHCOXok","s:_FkbD0FhgVE"],"legext":["4zOky6-n78I","3zWKiW9BBpo"],"incdb":["awEEyL5zGvU","s:8fXfwG4ftaQ"],"shpress":["mzeDXfkvL4c","Iv2fua65cok"],"latr":["zet_tot8CrE","eJiN69l57J8"],"pushd":["K--j4Qh9d2s","s:7OF77JMEXhM"],"calf":["qtc2EVElGSk","ZaAgHxnwS9s"],"rdl":["Roe2hOnzXf4","lKLYvNGz6mk"],"latpw":["La4DuOqidho","j6KuKd_N8uU"],"tbar":["s:Mlr-Lx-10HQ","vD1L2SQ21ak"],"lcurl":["Z5pRnXaCjpM","YLJJJYOfSfc"],"srow":["N0ZdONweonI","ev_CmpFI1i0"],"rdelt":["5OI1CFf1oc8","EvE4MoJaDHw"],"ezcurl":["BvD1D0VI8Ls","7lZ78fo-yUA"],"vsq":["h4eE6-Hs2hQ","0trglqzEidM"],"incbb":["vwC7xt_yxOg","s:98HWfiRonkE"],"lpress":["RudL2Goj6SI","PE9NO1JjTDs"],"pecfly":["hZ0CGRaKwbQ","3jYo5cMU3d4"],"dbsh":["WKEl69bIGus","s:k6tzKisR3NY"],"clat":["DXPQTOV-s9g","s:wou8FwbretY"],"ohext":["l4i7iDLiMXs","s:NTk0Igxqcsk"],"knee":["9APysM090aI","7KDDZtaUaxw"],"hipt":["tztHvSLdXLA","UVucPKyQVLU"],"latpn":["KgZqDuNx7rI","qZOD47cHSi0"],"crow":["7BkgqzC6WsM","oFtfkSElE0s"],"bext":["w5QPcMaT_DQ","KA2AuDQipSQ"],"face":["7z65m-qWJrA","cuTBqxntdso"],"pcurl":["to3m8zws1n8","g7hiWfUH6i8"],"crunch":["ToJeyhydUxU","0KEP6A1deBE"]};
+["crunch","Cable crunch",3,10,15,60,"Kneel, curl ribs toward hips; hips stay still.","Ab Solo (ball sit-ups)"]]]};
+const V={"pend":["cLMpfZX8bQ0","Nmq-8AK-GJQ"],"bench":["4Y2ZdHCOXok","s:_FkbD0FhgVE"],"legext":["4zOky6-n78I","3zWKiW9BBpo"],"incdb":["awEEyL5zGvU","s:8fXfwG4ftaQ"],"shpress":["mzeDXfkvL4c","Iv2fua65cok"],"latr":["zet_tot8CrE","eJiN69l57J8"],"pushd":["K--j4Qh9d2s","s:7OF77JMEXhM"],"calf":["qtc2EVElGSk","ZaAgHxnwS9s"],"rdl":["Roe2hOnzXf4","lKLYvNGz6mk"],"latpw":["La4DuOqidho","j6KuKd_N8uU"],"tbar":["s:Mlr-Lx-10HQ","vD1L2SQ21ak"],"lcurl":["Z5pRnXaCjpM","YLJJJYOfSfc"],"srow":["N0ZdONweonI","ev_CmpFI1i0"],"rdelt":["5OI1CFf1oc8","EvE4MoJaDHw"],"ezcurl":["BvD1D0VI8Ls","7lZ78fo-yUA"],"vsq":["h4eE6-Hs2hQ","0trglqzEidM"],"incbb":["vwC7xt_yxOg","s:98HWfiRonkE"],"lpress":["RudL2Goj6SI","PE9NO1JjTDs"],"pecfly":["hZ0CGRaKwbQ","3jYo5cMU3d4"],"dbsh":["WKEl69bIGus","s:k6tzKisR3NY"],"clat":["DXPQTOV-s9g","s:wou8FwbretY"],"ohext":["l4i7iDLiMXs","s:NTk0Igxqcsk"],"knee":["9APysM090aI","7KDDZtaUaxw"],"hipt":["tztHvSLdXLA","UVucPKyQVLU"],"latpn":["KgZqDuNx7rI","qZOD47cHSi0"],"crow":["7BkgqzC6WsM","oFtfkSElE0s"],"bext":["w5QPcMaT_DQ","KA2AuDQipSQ"],"face":["7z65m-qWJrA","cuTBqxntdso"],"pcurl":["to3m8zws1n8","g7hiWfUH6i8"],"crunch":["ToJeyhydUxU","0KEP6A1deBE"],
+"pend__2":["AHnX-aimA4E","8TEK4DPVVPs"],"bench__1":["P8Hx90LdGH4","VLDg23FqQM0"],"latr__2":["OuG1smZTsQQ","n5dsI9qQXwY"],"calf__1":["IrxfRHGiGE0","PYZY00hI43w"],"rdl__1":["NBR6tozmx2I","nmGzbW15qYo"],"latpw__1":["eGo4IYlbE5g","dAScZVF5o9k"],"tbar__1":["IDdcCRahDQw","KDEl3AmZbVE"],"rdelt__1":["JENKmsEZQO8","er15V96hG5U"],"ezcurl__1":["7X7ZV4gdvXg","AR-oARBkYxI"],"incbb__1":["bLWdsESOazs","whaV86_J6HY"],"pecfly__1":["taI4XduLpTk","hrh0K1Oo7Yc"],"ohext__1":["S0fmDR60X-o","GaK2da6B2zM"],"knee__1":["wd_mk0Tz1BM","KQivNJlhFH0"],"hipt__1":["Zp26q4BY5HE","pBH7pKHn-dI"],"pcurl__1":["Gydpcouclx8","ucq-w1JR5gU"],"strpd":["wcVDItawocI","AjCCGN2tU3Q"],"dbrow":["dFzUjzfih7k","pYcpY20QaE8"],"hamc":["BRVDS6HVR9Q","zC3nLlEvin4"],"dbpress":["VmB1G1K7v94","O7ECGhZj_Hc"],"latpn__1":["eGo4IYlbE5g","dAScZVF5o9k"],"crunch__1":["wd_mk0Tz1BM","KQivNJlhFH0"]};
 const D={},NAME={},ORDER=["pushA","pullA","pushB","pullB"];
 for(const k in RAW){const [n,f,ex]=RAW[k];D[k]={n,f,ex:ex.map(([id,nm,s,lo,hi,rest,cue,alt])=>(NAME[id]=nm,{id,nm,s,lo,hi,rest,cue,alt}))}}
+/* My gym: which photo(s) in photos.js show each exercise, plus a short note. */
+const GP={"pend":["pend"],"pend__2":["smith","Smith machine. This photo is a bit blurry."],"vsq":["vsq"],"bench":["bench"],"bench__1":["cpress"],"legext":["legext"],"incdb":["db","Adjustable bench by the dumbbell rack. Set the back to about 30°."],"shpress":["shpress","Handles start at shoulder height. The similar red-armed machine with lower handles is the chest press."],"dbsh":["db","Adjustable bench by the dumbbell rack. Set the back one notch from upright."],"latr":["multi"],"latr__2":["db","Dumbbell rack."],"clat":["cable","Cable station. Pulley at the bottom, single handle."],"pushd":["cable","Cable station. Pulley at the top, rope."],"calf":["calf"],"calf__1":["lpress","Leg press. Push with the balls of your feet on the plate's lower edge."],"rdl":["bars,rack","Take an Olympic bar and plates from here. The rack is in the next photo."],"rdl__1":["smith","Smith machine. This photo is a bit blurry."],"latpw":["latp","Lat pulldown station. Use the long bar."],"latpw__1":["cable","Pull-up handles on top of the cable station."],"latpn":["latp","Lat pulldown station. Use the close neutral handle."],"latpn__1":["cable","Pull-up handles on top of the cable station."],"tbar":["tbar"],"tbar__1":["tbar2"],"lcurl":["lcurl"],"srow":["srow"],"crow":["crow"],"rdelt":["pec","Same machine as the pec deck. Sit facing the pad."],"rdelt__1":["cable","Cable station. Pulley at shoulder height."],"ezcurl":["fixed","Barbell rack. Take one of the curved bars."],"ezcurl__1":["bcurl"],"incbb":["incbb"],"incbb__1":["iplate","Handles start beside your chest. The similar machine with handles at shoulder height is the shoulder press."],"lpress":["lpress"],"pecfly":["pec","Same machine as the reverse pec deck. Sit with your back on the pad."],"pecfly__1":["cable","Cable station. One pulley on each side."],"ohext":["cable","Cable station. Rope attachment."],"ohext__1":["fixed,bench","Take a curved bar from here and use the flat bench in the next photo."],"knee":["capt"],"knee__1":["absolo"],"crunch__1":["absolo"],"hipt":["hipt"],"hipt__1":["bars,bench","Take an Olympic bar and plates from here and use a flat bench for your back."],"bext":["bext","This photo is a bit blurry."],"face":["cable","Cable station. Rope, pulley at head height."],"pcurl":["camber"],"pcurl__1":["preach"],"crunch":["cable","Cable station. Rope, pulley at the top."],"dbpress":["db","Adjustable bench by the dumbbell rack. Set it flat."],"strpd":["cable","Cable station. Pulley at the top, straight bar."],"dbrow":["db","Dumbbell rack. Lean on a flat bench."],"hamc":["db","Dumbbell rack."]};
 const ALT={pend:[{nm:"Hammer V-squat",vid:"vsq",use:"vsq"},{nm:"Smith machine squat"}],bench:[{nm:"Selectorized chest press"}],
 incdb:[{nm:"Incline Olympic bench press",vid:"incbb",use:"incbb"}],shpress:[{nm:"Seated dumbbell shoulder press",vid:"dbsh",use:"dbsh"}],
 latr:[{nm:"Cable lateral raise",vid:"clat",use:"clat"},{nm:"Dumbbell lateral raise"}],calf:[{nm:"Calf press on the leg press"}],
 rdl:[{nm:"Smith machine RDL"}],latpw:[{nm:"Pull-ups"}],tbar:[{nm:"Standing T-bar row"}],srow:[{nm:"Low cable row",vid:"crow",use:"crow"}],
 rdelt:[{nm:"Cable rear delt fly"}],ezcurl:[{nm:"Biceps curl machine"}],vsq:[{nm:"Pendulum squat",vid:"pend",use:"pend"}],
 incbb:[{nm:"Plate-loaded incline press"}],pecfly:[{nm:"Cable crossover fly"}],dbsh:[{nm:"Plate-loaded shoulder press",vid:"shpress",use:"shpress"}],
-clat:[{nm:"Lateral raise (multi-flight machine)",vid:"latr",use:"latr"}],ohext:[{nm:"EZ-bar skull crusher"}],knee:[{nm:"Ab chair crunch"}],
+clat:[{nm:"Lateral raise (multi-flight machine)",vid:"latr",use:"latr"}],ohext:[{nm:"EZ-bar skull crusher"}],knee:[{nm:"Ab Solo (ball sit-ups)",cue:"Sit-ups on the machine: throw the ball at the target as you come up, catch it and lower slowly. For kg, enter the ball’s weight."}],
 hipt:[{nm:"Barbell hip thrust"}],latpn:[{nm:"Pull-ups"}],crow:[{nm:"Seated row machine",vid:"srow",use:"srow"}],
-pcurl:[{nm:"Preacher bench with EZ bar"}],crunch:[{nm:"Ab chair"}]};
+pcurl:[{nm:"Preacher bench with EZ bar"}],crunch:[{nm:"Ab Solo (ball sit-ups)",cue:"Sit-ups on the machine: throw the ball at the target as you come up, catch it and lower slowly. For kg, enter the ball’s weight."}]};
+/* Extra exercises the user can add at the end. XE = ones that are in no plan day; XP = what each side offers, main muscle first. */
+const XE={};[["dbpress","Flat dumbbell press",3,8,12,120,"Shoulder blades pinned, lower until you feel a stretch, press up and slightly in."],
+["strpd","Straight-arm cable pulldown",3,10,15,60,"Arms almost straight, sweep the bar to your thighs, feel the lats."],
+["dbrow","One-arm dumbbell row",3,8,12,90,"Hand and knee on the bench, pull the elbow to your hip. Do both sides, then tick the set."],
+["hamc","Dumbbell hammer curl",3,8,12,60,"Palms face each other, elbows still."]].forEach(([id,nm,s,lo,hi,rest,cue])=>{XE[id]={id,nm,s,lo,hi,rest,cue,alt:""};NAME[id]=nm});
+const XP={push:[["Chest",["pecfly","pecfly__1","bench__1","dbpress","incbb__1","incdb"]],["Side delts",["latr","clat"]],["Triceps",["pushd","ohext","ohext__1"]],["Quads and calves",["legext","lpress","calf"]],["Abs",["crunch","knee","crunch__1"]]],
+pull:[["Back",["strpd","crow","srow","dbrow","latpn","latpw","tbar"]],["Rear delts",["rdelt","face"]],["Biceps",["ezcurl","pcurl","hamc"]],["Hamstrings, glutes and calves",["lcurl","bext","calf"]],["Abs",["crunch","knee","crunch__1"]]]};
+const extras=()=>(cur&&cur.day===sel&&cur.extra)||[];
 const altId=(m,i)=>ALT[m][i].use||m+"__"+(i+1);
 for(const b in ALT)ALT[b].forEach((o,i)=>{if(!o.use)NAME[b+"__"+(i+1)]=o.nm});
 const base=id=>String(id).split("__")[0];
-const find=id=>{const b=base(id),k=String(id).split("__")[1];let m;for(const d of ORDER)for(const e of D[d].ex)if(!m&&e.id===b)m=e;if(!m||!k)return m;const o=ALT[b]&&ALT[b][+k-1];return o?Object.assign({},m,{id:String(id),nm:o.nm,cue:"Same sets, reps and rest as "+m.nm+". Weights are saved separately for this machine.",alt:"",vid:o.vid,main:m.nm}):m};
+const find=id=>{const b=base(id),k=String(id).split("__")[1];let m;for(const d of ORDER)for(const e of D[d].ex)if(!m&&e.id===b)m=e;m=m||XE[b];if(!m||!k)return m;const o=ALT[b]&&ALT[b][+k-1];return o?Object.assign({},m,{id:String(id),nm:o.nm,cue:o.cue||"Same sets, reps and rest as "+m.nm+". Weights are saved separately for this machine.",alt:"",vid:o.vid,main:m.nm}):m};
 const act=id=>(cur&&cur.alt&&cur.alt[id])||id;
-const BW=["knee","latpw__1","latpn__1"];
+const BW=["knee","knee__1","crunch__1","latpw__1","latpn__1"];
 const optIdx=(m,id)=>(ALT[m]||[]).findIndex((o,i)=>altId(m,i)===id);
 const home=id=>{if(cur&&cur.alt)for(const k in cur.alt)if(cur.alt[k]===id)return k;return base(id)};
 const exA=id=>{const h=home(id),m=find(h);if(!m||h===id)return find(id)||m;const i=optIdx(h,id);if(i<0)return find(id)||m;const o=ALT[h][i];
- return Object.assign({},m,{id,nm:o.nm,vid:o.vid,main:m.nm,cue:"Same sets, reps and rest as "+m.nm+"."+(o.use?" Shares its weight history with "+o.nm+" in your other workout.":" Weights are saved separately for this machine.")})};
+ return Object.assign({},m,{id,nm:o.nm,vid:o.vid,main:m.nm,cue:o.cue||"Same sets, reps and rest as "+m.nm+"."+(o.use?" Shares its weight history with "+o.nm+" in your other workout.":" Weights are saved separately for this machine.")})};
 const mins=k=>Math.round(8+D[k].ex.reduce((a,e)=>a+e.s*(e.rest+45)/60+2,0));
 const SS={pushA:[["pend"],["bench","legext"],["incdb","calf"],["shpress"],["latr","pushd"]],
 pullA:[["rdl"],["latpw","lcurl"],["tbar","calf"],["srow"],["rdelt","ezcurl"]],
@@ -227,7 +240,7 @@ const ymd=t=>{const d=new Date(t);return d.getFullYear()+"-"+pad(d.getMonth()+1)
 const dateStr=t=>new Date(t).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
 const clone=o=>JSON.parse(JSON.stringify(o));
 
-let W=[],cur=null,view="today",sel=null,lastEdit=0,stale=false,openH=null,delArm=null;
+let W=[],cur=null,view="today",sel=null,lastEdit=0,stale=false,openH=null,delArm=null,xOpen=false;
 const LS="pp-log-v1",LB="pp-last-backup";
 try{const o=JSON.parse(localStorage.getItem(LS)||"{}");W=Array.isArray(o.W)?o.W:[];cur=o.cur||null}catch(e){}
 const lastBackup=()=>{try{return +localStorage.getItem(LB)||0}catch(e){return 0}};
@@ -242,6 +255,7 @@ function lastWhen(id){for(const w of W){const a=w.ex&&w.ex[id];if(a&&a.length)re
 
 /* ---------- Workout tab ---------- */
 function rToday(){
+ if(cur&&!hasData(cur)&&Date.now()-cur.start>6*36e5)cur=null;
  const nx=nextDay();
  const day=sel||(hasData(cur)&&D[cur.day]?cur.day:nx);sel=day;
  const d=D[day],other=hasData(cur)&&cur.day!==day,edit=!other;
@@ -252,8 +266,8 @@ function rToday(){
  if(other)h+=`<div class="card banner"><b>${D[cur.day].n} is still in progress.</b><p class="mute" style="margin:4px 0 10px">Finish or discard it before logging ${d.n}. This session is shown as a preview.</p><div class="tools"><button class="ghost" data-act="resume">Back to ${D[cur.day].n}</button><button class="ghost" data-act="discard">Discard it</button></div></div>`;
  else h+=`<div class="card warm"><b>Warm-up · 5–8 min</b><ol><li>Easy treadmill or stair climber.</li><li>2–3 lighter ramp-up sets on the first exercise (about 50% × 10, then 75% × 5). Don't log these.</li></ol></div>`;
  if(edit){const al=canNotify();h+=`<div class="tools opts"><button class="ghost" data-act="alerts" aria-pressed="${al}">Rest alerts: ${al?"On":"Off"}</button><button class="ghost" data-act="screen" aria-pressed="${OPT.screen}">Keep screen on: ${OPT.screen?"On":"Off"}</button></div><p class="mute" id="optmsg" style="font-size:14px;margin:0 0 6px">${al?"When you switch apps, a notification shows your rest time and rings when it's over.":"Turn on rest alerts to get a notification and a sound when rest ends, even in another app."}</p>`}
- const card=(m,lab,restTxt)=>{
-  const e=edit&&cur&&cur.day===day?exA(act(m.id)):m,isAlt=e.id!==m.id,opts=ALT[m.id]||[];
+ const card=(m,lab,restTxt,xtra)=>{
+  const e=!xtra&&edit&&cur&&cur.day===day?exA(act(m.id)):m,isAlt=e.id!==m.id,opts=xtra?[]:ALT[m.id]||[];
   
   const arr=(edit&&cur&&cur.day===day&&cur.sets&&cur.sets[e.id])||[];
   const last=lastSets(e.id);
@@ -265,7 +279,7 @@ function rToday(){
    const pw="",pr=e.lo+"–"+e.hi;
    rows+=`<div class="set${x.d?" done":""}" data-e="${e.id}" data-j="${j}"><span class="n">${j+1}</span><label><input inputmode="decimal" data-f="w" value="${esc(x.w)}" placeholder="${esc(pw)}" aria-label="${esc(e.nm)} set ${j+1} weight in kg"><span>kg</span></label><label><input inputmode="numeric" data-f="r" value="${esc(x.r)}" placeholder="${esc(pr)}" aria-label="${esc(e.nm)} set ${j+1} reps"><span>reps</span></label><button class="tick" data-act="tick" aria-pressed="${!!x.d}" aria-label="Set ${j+1} done">✓</button></div>`;
   }
-  return `<article class="card ex"><h3>${lab} ${esc(e.nm)}</h3>${edit&&opts.length?`<div class="pick" role="group" aria-label="Choose the machine">${[m.nm].concat(opts.map(o=>o.nm)).map((n,i)=>{const on=i===optIdx(m.id,e.id)+1;return `<button data-act="swap" data-e="${m.id}" data-i="${i}" aria-pressed="${on}">${esc(n)}</button>`}).join("")}</div>`:""}<div class="meta"><b>${e.s} × ${e.lo}–${e.hi} reps</b><span>${restTxt}</span></div>${last?`<div class="lastbox"><span>Last time · ${esc(dateStr(lastWhen(e.id)))}</span><b>${last.map(x=>esc(x.w)+" kg × "+esc(x.r)).join("  ·  ")}</b>${edit&&last.some(x=>x.w>0)?`<button class="fill" data-act="fill" data-e="${e.id}">Use last weights</button>`:""}</div>`:(edit?`<div class="lastbox none"><span>First time on this exercise. Pick a weight that leaves 2–3 reps in the tank.</span></div>`:"")}${up&&edit?`<span class="up">Top of the range last time: add weight</span>`:""}${isAlt?`<span class="up alt">Swapped in for ${esc(m.nm)}</span>`:""}<p class="cue">${esc(e.cue)}</p><div class="exb">${V[e.id]||V[e.vid]?`<button class="how" data-act="vid" data-e="${e.id}">▶ Watch how it's done</button>`:""}</div>${rows}${edit?`<button class="addset" data-act="add" data-e="${e.id}">+ Add set</button>`:""}</article>`;
+  return `<article class="card ex"><h3>${lab} ${esc(e.nm)}</h3>${edit&&opts.length?`<div class="pick" role="group" aria-label="Choose the machine">${[m.nm].concat(opts.map(o=>o.nm)).map((n,i)=>{const on=i===optIdx(m.id,e.id)+1;return `<button data-act="swap" data-e="${m.id}" data-i="${i}" aria-pressed="${on}">${esc(n)}</button>`}).join("")}</div>`:""}<div class="meta"><b>${e.s} × ${e.lo}–${e.hi} reps</b><span>${restTxt}</span></div>${last?`<div class="lastbox"><span>Last time · ${esc(dateStr(lastWhen(e.id)))}</span><b>${last.map(x=>esc(x.w)+" kg × "+esc(x.r)).join("  ·  ")}</b>${edit&&last.some(x=>x.w>0)?`<button class="fill" data-act="fill" data-e="${e.id}">Use last weights</button>`:""}</div>`:(edit?`<div class="lastbox none"><span>First time on this exercise. Pick a weight that leaves 2–3 reps in the tank.</span></div>`:"")}${up&&edit?`<span class="up">Top of the range last time: add weight</span>`:""}${isAlt?`<span class="up alt">Swapped in for ${esc(m.nm)}</span>`:""}<p class="cue">${esc(e.cue)}</p><div class="exb">${V[e.id]||V[e.vid]?`<button class="how" data-act="vid" data-e="${e.id}">▶ Watch how it's done</button>`:""}${GP[e.id]?`<button class="how" data-act="pic" data-e="${e.id}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-3px;margin-right:4px"><path fill="currentColor" fill-rule="evenodd" d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>See it in my gym</button>`:""}</div>${rows}${edit?`<button class="addset" data-act="add" data-e="${e.id}">+ Add set</button>`:""}${xtra?`<button class="addset" style="margin-left:14px" data-act="xdel" data-e="${e.id}">Remove exercise</button>`:""}</article>`;
  };
  if(!sh)d.ex.forEach((e,i)=>{h+=card(e,(i+1)+".","Rest "+fmt(e.rest))});
  else SS[day].forEach((b,bi)=>{
@@ -274,18 +288,27 @@ function rToday(){
   const mx=Math.max(xs[0].rest,xs[1].rest);
   h+=`<section class="ss" aria-label="Superset ${bi+1}"><div class="ssh"><b>Superset ${bi+1}</b>One set of ${bi+1}A, straight into ${bi+1}B, then rest ${fmt(mx)}. Repeat.</div>${card(xs[0],(bi+1)+"A.","Then straight to "+(bi+1)+"B")}${card(xs[1],(bi+1)+"B.","Then rest "+fmt(mx))}</section>`;
  });
+ if(edit){
+  const xs=extras(),n0=sh?SS[day].length:d.ex.length;
+  xs.forEach((id,i)=>{const e=find(id);if(e)h+=card(Object.assign({},e,{cue:e.main&&!(ALT[base(id)]||[]).some(o=>o.cue)?"Extra exercise. Weights are saved for this machine.":e.cue}),(n0+i+1)+".","Rest "+fmt(e.rest),true)});
+  const busy=new Set([...xs,...d.ex.flatMap(e=>[e.id,act(e.id)])]);
+  if(!xOpen)h+=`<button class="addx" data-act="xopen">+ Add an exercise</button>`;
+  else h+=`<div class="card xpick" id="xp"><h3>Add an exercise</h3><p class="mute" style="margin:2px 0 4px;font-size:14px">Added to today's workout only.</p>${XP[day.slice(0,4)].map(([g,ids])=>{const l=ids.filter(id=>!busy.has(id)).map(find).filter(Boolean);return l.length?`<h4>${g}</h4>${l.map(e=>{const t=lastSets(e.id);return `<button class="xo" data-act="xadd" data-e="${e.id}"><span><b>${esc(e.nm)}</b><span>${e.s} × ${e.lo}–${e.hi} reps${t?` · last time ${esc(t[0].w)} kg × ${esc(t[0].r)}`:""}</span></span><i aria-hidden="true">+</i></button>`}).join("")}`:""}).join("")}<button class="addset" data-act="xclose">Cancel</button></div>`;
+ }
  if(edit)h+=`<button class="finish" data-act="finish">Finish and save workout</button><p id="msg" class="mute" role="status" style="text-align:center;margin:8px 0"></p>${hasData(cur)?`<button class="addset" style="width:100%" data-act="discard">Discard this workout</button>`:""}`;
  $("#v-today").innerHTML=h;
 }
-const ensure=day=>{if(!cur||cur.day!==day)cur={day,start:Date.now(),sets:{}};if(!cur.sets)cur.sets={};return cur};
+const ensure=day=>{if(!cur||cur.day!==day)cur={day,start:Date.now(),sets:{}};if(!cur.sets)cur.sets={};if(!hasData(cur))cur.start=Date.now();return cur};
 const cell=(id,j)=>{const a=cur.sets[id]||(cur.sets[id]=[]);while(a.length<=j)a.push({w:"",r:"",d:false});return a[j]};
-function nextLabel(id){const ex=D[sel].ex,i=ex.findIndex(e=>e.id===home(id)),e=exA(id),dn=(cur.sets[id]||[]).filter(x=>x&&x.d).length;return dn<e.s?`${e.nm}, set ${dn+1}`:ex[i+1]?exA(act(ex[i+1].id)).nm:"finish and save"}
+const xNext=i=>{const x=extras()[i];return x?find(x).nm:"finish and save"};
+function nextLabel(id){const xi=extras().indexOf(id);if(xi>=0){const e=find(id),dn=(cur.sets[id]||[]).filter(x=>x&&x.d).length;return dn<e.s?`${e.nm}, set ${dn+1}`:xNext(xi+1)}
+ const ex=D[sel].ex,i=ex.findIndex(e=>e.id===home(id)),e=exA(id),dn=(cur.sets[id]||[]).filter(x=>x&&x.d).length;return dn<e.s?`${e.nm}, set ${dn+1}`:ex[i+1]?exA(act(ex[i+1].id)).nm:xNext(0)}
 function restAfter(id){
  const e=exA(id),dn=k=>((cur.sets[k]||[]).filter(x=>x&&x.d)).length;
- if(!isShort(sel))return [e.rest,nextLabel(id)];
+ if(!isShort(sel)||extras().includes(id))return [e.rest,nextLabel(id)];
  const bl=SS[sel],bi=bl.findIndex(b=>b.includes(home(id))),b=bl[bi];
  if(!b)return [e.rest,nextLabel(id)];
- const after=()=>{const nb=bl[bi+1];return nb?nb.map(k=>exA(act(k)).nm).join(" + "):"finish and save"};
+ const after=()=>{const nb=bl[bi+1];return nb?nb.map(k=>exA(act(k)).nm).join(" + "):xNext(0)};
  if(b.length===1)return [e.rest,dn(id)<e.s?`${e.nm}, set ${dn(id)+1}`:after()];
  const [a,c]=b.map(k=>exA(act(k))),da=dn(a.id),dc=dn(c.id),mx=Math.max(a.rest,c.rest);
  if(id===a.id&&dc<c.s&&dc<da)return [15,`${c.nm}, set ${dc+1} (no rest)`];
@@ -305,11 +328,19 @@ $("#v-today").addEventListener("input",ev=>{
 $("#v-today").addEventListener("focusout",()=>{if(stale)setTimeout(()=>{if(stale&&!(document.activeElement&&document.activeElement.matches("#v-today input"))){stale=false;render()}},60)});
 $("#v-today").addEventListener("click",ev=>{
  const b=ev.target.closest("button");if(!b)return;
- if(b.dataset.day){sel=b.dataset.day;rToday();return}
+ if(b.dataset.day){sel=b.dataset.day;xOpen=false;rToday();return}
  const a=b.dataset.act;
  if(a==="short"){SHORT[sel]=!SHORT[sel];saveShort();rToday()}
  else if(a==="fill"){ensure(sel);const id=b.dataset.e,e=exA(id),last=lastSets(id)||[];for(let j=0;j<Math.max(e.s,last.length)&&j<last.length;j++){const c=cell(id,j);if(!c.d&&!String(c.w).trim())c.w=String(last[j].w)}lastEdit=Date.now();saveDraft();rToday()}
- else if(a==="swap"){ensure(sel);cur.alt=cur.alt||{};const m=b.dataset.e,ni=+b.dataset.i;if(ni)cur.alt[m]=altId(m,ni-1);else delete cur.alt[m];lastEdit=Date.now();saveDraft();rToday()}
+ else if(a==="swap"){ensure(sel);cur.alt=cur.alt||{};const m=b.dataset.e,ni=+b.dataset.i;if(ni)cur.alt[m]=altId(m,ni-1);else delete cur.alt[m];if(cur.extra)cur.extra=cur.extra.filter(x=>x!==act(m));lastEdit=Date.now();saveDraft();rToday()}
+ else if(a==="xopen"){xOpen=true;rToday();$("#xp").scrollIntoView({block:"start",behavior:"smooth"})}
+ else if(a==="xclose"){xOpen=false;rToday()}
+ else if(a==="xadd"){ensure(sel);xOpen=false;const id=b.dataset.e;cur.extra=[...(cur.extra||[]).filter(x=>x!==id),id];lastEdit=Date.now();saveDraft();rToday();const c=document.querySelector(`#v-today .set[data-e="${id}"]`);if(c)c.closest(".ex").scrollIntoView({block:"start",behavior:"smooth"})}
+ else if(a==="xdel"){
+  const id=b.dataset.e,used=(cur.sets[id]||[]).some(x=>x&&(x.d||x.w||x.r));
+  if(used&&delArm!==id){delArm=id;b.textContent="Tap again to remove it and its sets";setTimeout(()=>{if(delArm===id)delArm=null},3000);return}
+  delArm=null;cur.extra=extras().filter(x=>x!==id);delete cur.sets[id];lastEdit=Date.now();saveDraft();rToday();
+ }
  else if(a==="alerts"&&PN){PN.openNotify()}
  else if(a==="alerts"){
   if(canNotify()){OPT.alerts=false;saveOpt();clearNote();rToday();return}
@@ -343,7 +374,7 @@ function finish(){
  if(!n){if(m)m.textContent="Tick at least one set first.";return}
  const w={id:"w-"+cur.start,day:cur.day,start:cur.start,end:Date.now(),ex,short:isShort(cur.day)};
  W=[w,...W.filter(x=>x.id!==w.id)].sort((a,b)=>b.start-a.start);
- cur=null;sel=null;lastEdit=Date.now();
+ cur=null;sel=null;xOpen=false;lastEdit=Date.now();
  saveLocal();stopTimer();try{wl&&wl.release()}catch(e){}
  view="hist";openH=w.id;render();window.scrollTo(0,0);
 }
@@ -359,7 +390,8 @@ function rPlan(){
 <li><b>Rest:</b> as listed per exercise, 2–3 min on big lifts and 60–90 s on isolation. The timer starts when you tick a set. With rest alerts on, it keeps going in a notification when you switch apps and rings when rest is over. It only updates every 15 s in the background, so it barely uses battery.</li>
 <li><b>Deload:</b> every 6–8 weeks, or if a lift stalls for two sessions in a row, do one week with half the sets.</li>
 <li><b>Short on time?</b> Tap the switch on the Workout tab. The app pairs exercises that use different muscles into supersets and runs the timer for you. Results stay about the same; it just feels harder. Keep the first big lift as straight sets.</li>
-<li><b>Machine taken?</b> Tap <b>Swap</b> on the exercise. You keep the same sets, reps and rest, and the app saves that machine’s weights on their own, so its “Last time” and “add weight” tips stay accurate.</li></ul></div>`;
+<li><b>Machine taken?</b> Tap the other machine’s name under the exercise title. You keep the same sets, reps and rest, and the app saves that machine’s weights on their own, so its “Last time” and “add weight” tips stay accurate.</li>
+<li><b>Extra time?</b> Tap <b>+ Add an exercise</b> at the end of the workout. Push offers chest first, pull offers back first. One extra is plenty; it is saved with that day’s workout only.</li></ul></div>`;
  for(const k of ORDER){const d=D[k];h+=`<div class="card"><h3>${d.n}</h3><span class="mute" style="font-size:14px">${d.f} · ${d.ex.reduce((a,e)=>a+e.s,0)} working sets · ~${mins(k)} min</span><table><thead><tr><th>Exercise</th><th class="r">Sets × reps</th><th class="r">Rest</th></tr></thead><tbody>${d.ex.map(e=>`<tr><td>${esc(e.nm)}${V[e.id]?` <button class="pv" data-act="vid" data-e="${e.id}" aria-label="Watch ${esc(e.nm)} demo">▶</button>`:""}</td><td class="r">${e.s} × ${e.lo}–${e.hi}</td><td class="r">${fmt(e.rest)}</td></tr>`).join("")}</tbody></table><p class="mute" style="font-size:14px;margin:8px 0 0"><b>Short on time, about ${minsShort(k)} min:</b> ${SS[k].filter(b=>b.length>1).map(b=>b.map(id=>esc(exOf(k,id).nm)).join(" + ")).join(" · ")}</p></div>`}
  $("#v-plan").innerHTML=h;
 }
@@ -375,7 +407,7 @@ function rHist(){
   return `<article class="card${op?" open":""}"><button class="hrow" data-act="toggle" data-id="${esc(w.id)}" aria-expanded="${op}"><span><span class="ht">${esc((D[w.day]||{n:w.day}).n)}</span><span class="mute" style="font-size:14px">${esc(dateStr(w.start))} · ${sets.length} sets · ${Math.round(vol).toLocaleString()} kg moved · ${dur} min${w.short?" · short on time":""}</span></span><span aria-hidden="true" style="font-size:24px">${op?"−":"+"}</span></button><div class="hd">${Object.keys(w.ex||{}).map(id=>`<p><b>${esc(NAME[id]||id)}</b> <span class="mute">${w.ex[id].map(x=>esc(x.w)+"×"+esc(x.r)).join(", ")}</span></p>`).join("")}<button class="addset" data-act="del" data-id="${esc(w.id)}">Delete this workout</button></div></article>`}).join("");
  const best={};
  for(const w of W)for(const id in (w.ex||{}))for(const x of w.ex[id]){const e1=x.w*(1+x.r/30);if(!best[id]||e1>best[id].e1)best[id]={e1,w:x.w,r:x.r}}
- const ids=[...new Set(ORDER.flatMap(k=>D[k].ex.flatMap(e=>[e.id,...(ALT[e.id]||[]).map((o,i)=>altId(e.id,i))])))].filter(id=>best[id]&&best[id].w>0);
+ const ids=[...new Set(ORDER.flatMap(k=>D[k].ex.flatMap(e=>[e.id,...(ALT[e.id]||[]).map((o,i)=>altId(e.id,i))])).concat(Object.keys(XE)))].filter(id=>best[id]&&best[id].w>0);
  if(ids.length)h+=`<h2>Best sets</h2><div class="card"><table><thead><tr><th>Exercise</th><th class="r">Best set</th><th class="r">Est. 1RM</th></tr></thead><tbody>${ids.map(id=>`<tr><td>${esc(NAME[id])}</td><td class="r">${esc(best[id].w)} kg × ${esc(best[id].r)}</td><td class="r">${Math.round(best[id].e1)} kg</td></tr>`).join("")}</tbody></table><p class="mute" style="font-size:13px;margin:8px 0 0">Est. 1RM uses the Epley formula. It's for spotting trends, not for testing maxes.</p></div>`;
  el.innerHTML=h;
 }
@@ -470,7 +502,7 @@ $("#tskip").addEventListener("click",stopTimer);
 let vCur=null,vPushed=false;
 function openVid(id,k){
  const e=exA(id),list=e&&(V[e.id]||V[e.vid]);if(!e||!list)return;k=k||0;vCur={id,k};
- const raw=list[k%list.length],tall=raw.startsWith("s:"),vid=raw.replace("s:","");
+ $("#valt").textContent="Try another video";const raw=list[k%list.length],tall=raw.startsWith("s:"),vid=raw.replace("s:","");
  $("#vmt").textContent=e.nm;const f=$("#vf");f.className="vframe"+(tall?" tall":"");
  if(navigator.onLine===false)f.innerHTML="<p>Videos need an internet connection. Logging still works offline.</p>";
  else f.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?autoplay=1&playsinline=1&rel=0" title="${esc(e.nm)} demo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
@@ -478,11 +510,21 @@ function openVid(id,k){
  $("#vm").hidden=false;
  if(!vPushed){try{history.pushState({vid:1},"");vPushed=true}catch(err){}}
 }
+/* Photos of the machines in my gym. photos.js is only loaded the first time one is opened. */
+let picLoad=null;
+const loadPics=()=>window.PHOTOS?Promise.resolve():picLoad||(picLoad=new Promise((ok,no)=>{const x=document.createElement("script");x.src="photos.js";x.onload=()=>window.PHOTOS?ok():no();x.onerror=no;document.head.appendChild(x)}).catch(e=>{picLoad=null;throw e}));
+function openPic(id,k){
+ const e=exA(id),g=e&&GP[e.id];if(!g)return;const l=g[0].split(",");k=(k||0)%l.length;vCur={id,k,pic:true};
+ $("#vmt").textContent=e.nm;const f=$("#vf");f.className="vframe pic";f.innerHTML="<p>Loading photo…</p>";
+ $("#valt").textContent="Next photo";$("#valt").hidden=l.length<2;$("#vnote").textContent=g[1]||"";$("#vm").hidden=false;
+ if(!vPushed){try{history.pushState({vid:1},"");vPushed=true}catch(err){}}
+ loadPics().then(()=>{if(!vCur||!vCur.pic||vCur.id!==id||vCur.k!==k)return;f.innerHTML=`<img alt="${esc(e.nm)} in my gym" src="${window.PHOTOS[l[k]]}">`},()=>{if(vCur&&vCur.pic)f.innerHTML="<p>Couldn’t load the photo. Check your internet and try again.</p>"});
+}
 function closeVid(fromPop){$("#vm").hidden=true;$("#vf").innerHTML="";vCur=null;if(vPushed){vPushed=false;if(!fromPop)try{history.back()}catch(err){}}}
-document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act=vid]");if(b){ev.stopPropagation();openVid(b.dataset.e,0)}},true);
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act=vid]");if(b){ev.stopPropagation();openVid(b.dataset.e,0)}const q=ev.target.closest("[data-act=pic]");if(q){ev.stopPropagation();openPic(q.dataset.e,0)}},true);
 $("#vx").addEventListener("click",()=>closeVid(false));
 $("#vm").addEventListener("click",ev=>{if(ev.target.id==="vm")closeVid(false)});
-$("#valt").addEventListener("click",()=>{if(vCur)openVid(vCur.id,vCur.k+1)});
+$("#valt").addEventListener("click",()=>{if(vCur)(vCur.pic?openPic:openVid)(vCur.id,vCur.k+1)});
 window.addEventListener("popstate",()=>{if(!$("#vm").hidden)closeVid(true)});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&!$("#vm").hidden)closeVid(false)});
 
